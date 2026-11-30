@@ -80,7 +80,9 @@ SemiBold Italic and Bold Italic** (`SEIHouseNoto-LightItalic` … `-BoldItalic`)
              src: url(fonts/SEIHouseNoto-Italic.woff2) format("woff2"); }
 ```
 
-The upright fonts are byte-for-byte unchanged.
+When true italics were introduced, the upright drawings and metrics remained unchanged; in
+version `0.014`, all 18 upright, italic, and Night faces are built together with CFF screen
+autohinting.
 
 ## Night optical grade
 
