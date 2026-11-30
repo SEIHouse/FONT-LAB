@@ -2,13 +2,17 @@
 @font-face{font-family:"AS Noto";font-weight:300;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-Light.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"AS Noto";font-weight:400;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-Regular.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"AS Noto";font-weight:500;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-Medium.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"AS Noto";font-weight:600;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-SemiBold.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"AS Noto";font-weight:700;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-Bold.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"AS Noto";font-weight:400;font-style:italic;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-Italic.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"AS Noto";font-weight:600;font-style:italic;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-SemiBoldItalic.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"AS Noto Night";font-weight:300;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-LightNight.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"AS Noto Night";font-weight:400;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-RegularNight.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"AS Noto Night";font-weight:500;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-MediumNight.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"AS Noto Night";font-weight:600;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-SemiBoldNight.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"AS Noto Night";font-weight:700;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-Bold.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"AS Noto Night";font-weight:400;font-style:italic;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-ItalicNight.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"AS Noto Night";font-weight:600;font-style:italic;src:url("../../noto/studies/redraw/fonts/SEIHouseNoto-SemiBoldItalicNight.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"Noto Sans Reference";src:url("../../noto/studies/warmth/reference/NotoSans-Reference.ttf") format("truetype");font-weight:100 900;font-display:swap}
 
 :root{
@@ -137,13 +141,13 @@ mark.fb{background:#ffcf4d;color:#2a1d00;border-radius:2px;padding:0 1px}
 .actions{display:flex;gap:10px;justify-content:center;margin:14px 0 8px}
 .actions.left{justify-content:flex-start}
 .btn{border:1px solid var(--rule);background:var(--card);color:var(--fg);border-radius:99px;padding:calc(9px*var(--s)) calc(18px*var(--s));font-size:calc(15px*var(--s));font-weight:500;cursor:default;display:inline-flex;align-items:center;gap:6px;line-height:1.2}
-.btn.primary{background:var(--hi);border-color:var(--hi);color:var(--hi-ink)}
+.btn.primary{background:var(--hi);border-color:var(--hi);color:var(--hi-ink);font-weight:600}
 .btn.icon{padding:calc(9px*var(--s)) calc(12px*var(--s))}
 .overline{display:block;margin:0;font-size:calc(11px*var(--s));letter-spacing:.08em;text-transform:uppercase;color:var(--sub);font-weight:500}
 .badge{display:inline-block;font-size:calc(10px*var(--s));font-weight:700;letter-spacing:.05em;line-height:1;padding:3px 5px;border-radius:4px;background:var(--card);color:var(--sub);margin-right:5px;vertical-align:1px}
 .badge.exp{background:var(--hi);color:var(--hi-ink)}
 .badge.new{background:#d6463a;color:#fff;margin-left:6px}
-.section-h{margin:18px 0 6px;font-size:calc(17px*var(--s));font-weight:700}
+.section-h{margin:18px 0 6px;font-size:calc(17px*var(--s));font-weight:600}
 .list-head{display:flex;justify-content:space-between;align-items:baseline}
 .list-head .muted{font-size:calc(13px*var(--s));color:var(--sub)}
 .tracks,.lib,.chapters,.comments,.people,.settings,.timeline{list-style:none;margin:6px 0;padding:0}
@@ -207,7 +211,7 @@ mark.fb{background:#ffcf4d;color:#2a1d00;border-radius:2px;padding:0 1px}
 .big-num{font-size:calc(22px*var(--s));font-weight:700;line-height:1.1}
 .places{margin:0}
 .places>div{padding:8px 0;border-top:1px solid var(--rule)}
-.places strong{font-size:calc(15px*var(--s));font-weight:700}
+.places strong{font-size:calc(15px*var(--s));font-weight:600}
 .places p{margin:2px 0 0;font-size:calc(15px*var(--s));line-height:1.45;color:var(--sub)}
 .timeline li{display:flex;gap:12px;padding:6px 0;font-size:calc(14px*var(--s))}
 .year{width:calc(82px*var(--s));flex:none;color:var(--hi);font-weight:500}
@@ -227,7 +231,7 @@ mark.fb{background:#ffcf4d;color:#2a1d00;border-radius:2px;padding:0 1px}
 .sheet-h{font-size:22px;font-weight:500;margin:0 0 4px}
 .sheet-note{color:var(--muted);font-size:13px;margin:4px 0 10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;min-width:0}
-.card h3{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.card h3{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
 .grid2 .card{margin-top:14px}
 .ladder{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:baseline;padding:3px 0}

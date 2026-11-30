@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-11-29 · SEIHouse Noto — Promoted to current release, SemiBold (600), CFF autohinting & 13–15 px screen check
+
+- **Promoted `Balanced · Redraw 02` (`0.014`, `status: "current"`)** as the active SEIHouse Noto Latin release across `noto/DESIGN.md`, `index.html`, `noto/studies/redraw/`, and `site/versions.json`, while keeping historical Warmth studies (`A`, `B`, `C`, and `Refinement 01`) preserved byte-for-byte.
+- **SemiBold (`600`) across upright, italic, and Night grade**: Added `SEIHouseNoto-SemiBold`, `SEIHouseNoto-SemiBoldItalic`, `SEIHouseNoto-SemiBoldNight`, and `SEIHouseNoto-SemiBoldItalicNight` (`weight = 1.32`, matching Google Noto Sans 600's geometric step between Medium and Bold) for buttons, cards, and subheadings, expanding SEIHouse Noto to 18 faces across Font Lab, Version Compare, Elemental Title Lab, and the SEA/SEN App Stress Test.
+- **PostScript winding & CFF screen autohinting**: Normalized all contour winding directions to PostScript convention (fixing 36 round/oval glyphs including `o`, `O`, `0` and accented forms so CFF stem hinting sees true inner counters), added family `StemSnapV` / `StemSnapH` arrays alongside `BlueValues` / `OtherBlues` and `StdVW` / `StdHW`, and autohinted all 18 faces with Adobe `otfautohint`.
+- **13–15 px rendering verification**: Verified at 13, 14, and 15 px in FreeType, native Windows WPF, and Windows Chrome & Edge DirectWrite (1× 96 DPI and 2× 192 DPI, Day and Night) for even stem density, suppressed `o/e` overshoots flush with `n/x`, open counters down to 13 px Bold, and zero Day/Night reflow ([13–15 px proof](noto/studies/redraw/proofs/redraw-hinting-small.png)).
+
 ## 2026-11-27 · SEIHouse Noto Redraw 02 — Word spacing
 
 - Version 0.012 tightens four lowercase pairs across the family. In Regular, `re` and `ow` each close by 16 font units, `ll` by 8, and `ry` by 6.

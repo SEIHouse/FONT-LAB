@@ -1092,6 +1092,13 @@
 }
 @font-face {
   font-family: "SEIHouse Noto Redraw 02";
+  src: url("../../noto/studies/redraw/fonts/SEIHouseNoto-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SEIHouse Noto Redraw 02";
   src: url("../../noto/studies/redraw/fonts/SEIHouseNoto-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;

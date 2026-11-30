@@ -1,16 +1,16 @@
-# SEIHouse Noto — Redraw 02 (candidate)
+# SEIHouse Noto — Redraw 02 (current Latin release)
 
 Owner brief: **a warmer version of Google Noto Sans**, as an original family. On
 2026-11-12 the owner asked for SEIHouse Noto to be reimagined: more professional,
-with its own flavour intact. This folder is that candidate. **Balanced (study B)
-remains the approved direction** until the owner decides otherwise; nothing in
-`../warmth/` is changed.
+with its own flavour intact. On 2026-11-29 the owner promoted Redraw 02 as the
+**current SEIHouse Noto Latin release** (`version 0.014`, `status: "current"`, 18 faces);
+historical studies in `../warmth/` remain preserved unchanged for comparison.
 
 ![Redraw 02 beside Refinement 01](proofs/redraw-compare.png)
 
 [Enlarged letters](proofs/redraw-details.png) ·
 [On dark](proofs/redraw-dark.png) ·
-[Four weights](proofs/redraw-family.png) ·
+[Five weights](proofs/redraw-family.png) ·
 [Phone width](proofs/redraw-mobile.png) ·
 [Every glyph](proofs/redraw-glyphs.svg) ·
 [True italics](proofs/redraw-italic.png) ·
@@ -18,7 +18,8 @@ remains the approved direction** until the owner decides otherwise; nothing in
 [Optical spacing, before and after](proofs/redraw-optical.png) ·
 [Combining marks &amp; stacking](proofs/redraw-marks.png) ·
 [Skim pass, before and after](proofs/redraw-skim.png) ·
-[Rhythm pass, before and after](proofs/redraw-rhythm.png)
+[Rhythm pass, before and after](proofs/redraw-rhythm.png) ·
+[13–15 px screen check &amp; autohinting](proofs/redraw-hinting-small.png)
 
 ## What changed, and why
 
@@ -33,7 +34,7 @@ replaces that construction:
 | Regular weight | Reads as a Light | Text weight, near Noto Sans Regular |
 | Proportions | x-height 530, capitals 717, ascender 710 | x-height 520, capitals 700, ascender 744 |
 | Spacing | Grouped sidebearings, 34 pairs | Shape-based sidebearings, automatic kerning |
-| Weights | Regular | Light, Regular, Medium, Bold, each with a true italic, plus a Night grade for Light, Regular, Medium |
+| Weights | Regular | Light, Regular, Medium, SemiBold, Bold, each with a true italic, plus a Night grade for Light through SemiBold |
 | Characters | 94 | 363 (complete printable Basic Latin, Latin-1 and Latin Extended-A, Romanian, Welsh, everyday symbols, dotted circle `◌` and 19 combining marks) |
 
 ## What stays (the SEIHouse flavour)
@@ -50,8 +51,8 @@ replaces that construction:
 ## True italics
 
 Novel dialogue, inner thoughts and UI emphasis need an italic that is drawn, not a
-browser's faked slant. Every weight now has one: **Light Italic, Italic, Medium Italic
-and Bold Italic** (`SEIHouseNoto-LightItalic` … `-BoldItalic`).
+browser's faked slant. Every weight now has one: **Light Italic, Italic, Medium Italic,
+SemiBold Italic and Bold Italic** (`SEIHouseNoto-LightItalic` … `-BoldItalic`).
 
 ![Italic proof](proofs/redraw-italic.png)
 
@@ -70,7 +71,7 @@ and Bold Italic** (`SEIHouseNoto-LightItalic` … `-BoldItalic`).
   stroke). Sidebearings, accent placement and kerning rhythm follow the ghost, so `nn`,
   `in`, `an` are unkerned; collision clearance is still checked on the real ink.
 - **Style linking**: Italic and Bold Italic join SEIHouse Noto's Regular/Bold group;
-  Light Italic and Medium Italic sit in their weight's legacy family, and every face
+  Light Italic, Medium Italic and SemiBold Italic sit in their weight's legacy family, and every face
   carries typographic family "SEIHouse Noto". Italic flags, `italicAngle` −10° and the
   caret slope are set, so apps and browsers pick the real italic for `font-style: italic`.
 
@@ -79,16 +80,18 @@ and Bold Italic** (`SEIHouseNoto-LightItalic` … `-BoldItalic`).
              src: url(fonts/SEIHouseNoto-Italic.woff2) format("woff2"); }
 ```
 
-The upright fonts are byte-for-byte unchanged.
+When true italics were introduced, the upright drawings and metrics remained unchanged; in
+version `0.014`, all 18 upright, italic, and Night faces are built together with CFF screen
+autohinting.
 
 ## Night optical grade
 
-Light, Regular, and Medium ship a zero-reflow Night grade in both upright and italic
-(`Light Night`, `Regular Night`, `Medium Night`, `Light Italic Night`, `Italic Night`,
-`Medium Italic Night`), built with `NIGHT_GRADE = -4`:
+Light, Regular, Medium, and SemiBold ship a zero-reflow Night grade in both upright and italic
+(`Light Night`, `Regular Night`, `Medium Night`, `SemiBold Night`, `Light Italic Night`,
+`Italic Night`, `Medium Italic Night`, `SemiBold Italic Night`), built with `NIGHT_GRADE = -4`:
 
 - Thinner strokes (`w = weight - 4/88`): upright stems thin by 4.00 units (and italic stems
-  proportionately), countering the white-on-dark halation bloom at reading weights while
+  proportionately), countering the white-on-dark halation bloom across reading and UI weights while
   leaving Bold and Bold Italic at full weight.
 - Zero reflow: every Night glyph locks onto its paired Day advance width with the thinned
   ink centred inside, and reuses the Day font's exact `GPOS` kerning table — switching
@@ -192,7 +195,7 @@ to italic and accented pairs, subject to the existing ink clearance rule.
 ## Combining marks and OpenType layout
 
 Decomposed and multi-mark text now shapes identically to precomposed Latin across all
-14 faces (four weights, true italics, and Night grades), while keeping Day and Night
+18 faces (five weights, true italics, and Night grades), while keeping Day and Night
 line breaks locked together:
 
 ![Combining marks and stacking proof](proofs/redraw-marks.png)
@@ -231,9 +234,27 @@ python noto/studies/redraw/build.py
 python -m unittest tests.test_noto_redraw
 ```
 
+## Screen autohinting and 13–15 px rendering check
+
+All 18 faces (`Light`, `Regular`, `Medium`, `SemiBold`, `Bold`, true italics, and Night grades) are
+autohinted for crisp small-text rendering in real apps (`version 0.014`):
+
+![13–15 px screen check & autohinting](proofs/redraw-hinting-small.png)
+
+- **PostScript contour winding**: every outer contour winds counter-clockwise and every inner
+  counter winds clockwise before CFF export, ensuring round glyphs (`o`, `O`, `0` and accented
+  forms) expose true top/bottom and left/right stems rather than solid bounds.
+- **Family stem snapping & alignment zones**: `CFF` `Private` carries `BlueValues` / `OtherBlues`
+  plus `StdVW`, `StdHW`, `StemSnapV`, and `StemSnapH` across lowercase, figure, capital, and
+  crossbar thicknesses, followed by Adobe `otfautohint` across all 365 contour glyphs.
+- **13–15 px check**: verified at 13, 14, and 15 px in FreeType, native Windows WPF, and
+  Windows Chrome & Edge DirectWrite (1× 96 DPI and 2× 192 DPI, Day and Night) for even stem
+  density, suppressed `o/e` overshoots flush with `n/x`, open counters down to 13 px Bold,
+  and zero Day/Night reflow.
+
 ## Scope and honest limits
 
-Latin only. The current design candidate is version 0.012.
+Latin release (`version 0.014`, `status: "current"`, 18 faces).
 
 - Heavier weights thin horizontal crossbars and open enclosed loops (`a, e, g, s, B, 8`).
   For natural letterforms and even texture at 14–18 px across all weights, lowercase
@@ -250,9 +271,11 @@ Latin only. The current design candidate is version 0.012.
 - Accented letters, combining-mark attachment, and mark-to-mark stacking are rule-built and
   verified automatically for `NFC == NFD`, contour clearance, and zero clipping; native-reader
   review is still ahead.
-- No hinting beyond alignment zones, and no native iPhone / Windows
-  rendering review yet. Italic accents are composed by the same rules as upright and
-  have not had native-reader review; the ĳ digraph and ordinals ª º keep upright forms.
+- All 18 faces carry CFF alignment zones, family stem snap arrays, and Adobe `otfautohint`
+  programs verified at 13–15 px on Windows DirectWrite (Chrome, Edge, WPF) and FreeType;
+  physical iPhone / Android hardware checks remain ahead. Italic accents are composed by the
+  same rules as upright and have not had native-reader review; the ĳ digraph and ordinals
+  ª º keep upright forms.
 - The stress-angle setting exists in the engine and is left at 0°: at this low
   contrast a tilt was not visible in text.
 - The public family name is still an open owner decision (handbook OD-01); the

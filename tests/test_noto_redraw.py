@@ -18,9 +18,10 @@ spec = importlib.util.spec_from_file_location('redraw_build', ROOT/'build.py')
 build = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build)
 
-STYLES = ['Light', 'Regular', 'Medium', 'Bold']
-ITALICS = ['Light Italic', 'Italic', 'Medium Italic', 'Bold Italic']
-NIGHTS = ['Light Night', 'Regular Night', 'Medium Night', 'Light Italic Night', 'Italic Night', 'Medium Italic Night']
+STYLES = ['Light', 'Regular', 'Medium', 'SemiBold', 'Bold']
+ITALICS = ['Light Italic', 'Italic', 'Medium Italic', 'SemiBold Italic', 'Bold Italic']
+NIGHTS = ['Light Night', 'Regular Night', 'Medium Night', 'SemiBold Night',
+          'Light Italic Night', 'Italic Night', 'Medium Italic Night', 'SemiBold Italic Night']
 PROSE = ['The morning light settled gently over the quiet library.',
          'Zażółć gęślą jaźń. Příliš žluťoučký kůň. Ça va, señor? Größe, Æther, Øre, Þór.',
          '“Good evening,” it began — (128 chapters) & 50% off @ £9.99!',
@@ -145,8 +146,11 @@ class RedrawTests(unittest.TestCase):
             stems.append(x1-x0)
             self.assertEqual({font['hmtx'][cmap[ord(d)]][0] for d in '0123456789'}, {572})
         self.assertEqual(stems, sorted(stems))
-        self.assertTrue(70 < stems[0] < 82 < stems[1] < 94 < stems[2] < 112 < stems[3] < 140, stems)
-        self.assertEqual([self.fonts[s]['OS/2'].usWeightClass for s in STYLES], [300, 400, 500, 700])
+        self.assertTrue(70 < stems[0] < 82 < stems[1] < 94 < stems[2] < 111 < stems[3] < 123 < stems[4] < 140, stems)
+        # SemiBold sits optically near the geometric midpoint between Medium and Bold.
+        sb_pos = (stems[3] - stems[2]) / (stems[4] - stems[2])
+        self.assertTrue(0.42 < sb_pos < 0.52, f'SemiBold stem position {sb_pos:.3f}')
+        self.assertEqual([self.fonts[s]['OS/2'].usWeightClass for s in STYLES], [300, 400, 500, 600, 700])
         self.assertEqual(self.fonts['Bold']['head'].macStyle & 1, 1)
 
     def test_modulation_and_tapered_joins(self):
@@ -201,11 +205,13 @@ class RedrawTests(unittest.TestCase):
 
     def test_page_and_manifest_describe_the_built_fonts(self):
         manifest = json.loads((ROOT/'manifest.json').read_text(encoding='utf-8'))
-        self.assertEqual(manifest['status'], 'candidate')
+        self.assertEqual(manifest['status'], 'current')
+        self.assertTrue(manifest.get('hinted'))
         self.assertEqual([f['style'] for f in manifest['fonts']], STYLES + ITALICS + NIGHTS)
         cmap = self.fonts['Regular'].getBestCmap()
         import hashlib
         for entry in manifest['fonts']:
+            self.assertTrue(entry.get('hinted'), entry['style'])
             data = (ROOT/'fonts'/f"{entry['psname']}.woff2").read_bytes()
             self.assertEqual(hashlib.sha256(data).hexdigest(), entry['sha256'])
             self.assertEqual({ord(c) for c in entry['characters']}, set(cmap))
@@ -219,9 +225,56 @@ class RedrawTests(unittest.TestCase):
         for style in STYLES + ITALICS + NIGHTS:
             self.assertIn(f"fonts/SEIHouseNoto-{style.replace(' ', '')}.woff2", page)
 
+    def test_cff_autohinting_winding_and_small_pixel_alignment(self):
+        """All 18 faces carry CFF stem hints, PostScript winding, and flush 13-15 px x-height snapping."""
+        import freetype
+        hint_ops = {'hstem', 'hstemhm', 'vstem', 'vstemhm', 'hintmask', 'cntrmask'}
+        for style in STYLES + ITALICS + NIGHTS:
+            otf_path = ROOT/'fonts'/f'{psname(style)}.otf'
+            woff2_path = ROOT/'fonts'/f'{psname(style)}.woff2'
+            for fpath in (otf_path, woff2_path):
+                with TTFont(fpath) as font:
+                    top_dict = font['CFF '].cff.topDictIndex[0]
+                    priv = top_dict.Private
+                    self.assertIn(priv.StdVW, priv.StemSnapV, f'{style} StemSnapV')
+                    self.assertIn(priv.StdHW, priv.StemSnapH, f'{style} StemSnapH')
+                    self.assertEqual(priv.StemSnapV, sorted(priv.StemSnapV), f'{style} StemSnapV order')
+                    self.assertEqual(priv.StemSnapH, sorted(priv.StemSnapH), f'{style} StemSnapH order')
+                    for gname in font.getGlyphOrder():
+                        if gname in ('space', 'u00A0'):
+                            continue
+                        cs = top_dict.CharStrings[gname]
+                        cs.decompile()
+                        ops = {tok for tok in cs.program if isinstance(tok, str)}
+                        self.assertTrue(ops & hint_ops, f'{style} {fpath.suffix} {gname} missing CFF hints')
+            # Round o/O/0 must expose two separate horizontal stems rather than one solid bounding-box stem.
+            with TTFont(otf_path) as font:
+                cmap = font.getBestCmap()
+                top_dict = font['CFF '].cff.topDictIndex[0]
+                for ch in ('o', 'O', '0'):
+                    cs = top_dict.CharStrings[cmap[ord(ch)]]
+                    cs.decompile()
+                    first_op = next(i for i, tok in enumerate(cs.program) if isinstance(tok, str))
+                    # width (odd arg) + at least 4 numbers (two stem pairs) before hstem/hstemhm
+                    self.assertGreaterEqual(first_op, 4, f'{style} {ch} collapsed to single stem: {cs.program[:8]}')
+        # At 13, 14, and 15 px FreeType rasterisation, round o/e overshoots stay suppressed flush with n/x.
+        for style in STYLES:
+            face = freetype.Face(str(ROOT/'fonts'/f'{psname(style)}.otf'))
+            for px in (13, 14, 15):
+                face.set_pixel_sizes(0, px)
+                tops, bots = {}, {}
+                for ch in ('n', 'x', 'o', 'e'):
+                    face.load_char(ch, freetype.FT_LOAD_RENDER | freetype.FT_LOAD_TARGET_NORMAL)
+                    bmp = face.glyph.bitmap
+                    tops[ch] = int(face.glyph.bitmap_top)
+                    bots[ch] = int(face.glyph.bitmap_top - bmp.rows)
+                self.assertEqual(len(set(tops.values())), 1, f'{style} {px}px uneven x-height tops: {tops}')
+                self.assertEqual(len(set(bots.values())), 1, f'{style} {px}px uneven baseline bottoms: {bots}')
+
     def test_reading_size_a_e_g_s_proportions_and_loop_balance(self):
         cases = {
             'Regular': {'g_ratio_max': 1.42, 'counter_min': 32000, 's_spine_max': 90},
+            'SemiBold': {'g_ratio_max': 1.56, 'counter_min': 29500, 's_spine_max': 96},
             'Bold': {'g_ratio_max': 1.68, 'counter_min': 28000, 's_spine_max': 100},
         }
         for style, limits in cases.items():
@@ -559,7 +612,7 @@ class OpticalSpacingTests(unittest.TestCase):
                 self.assertLessEqual(w, round(.75*v) + 1, f'{style} W{letter} {w} vs V{letter} {v}')
 
     def test_f_terminal_gets_air_but_ff_keeps_its_crossbar(self):
-        for style in ['Italic', 'Medium Italic', 'Bold Italic', 'Medium', 'Bold']:
+        for style in ['Italic', 'Medium Italic', 'SemiBold Italic', 'Bold Italic', 'Medium', 'SemiBold', 'Bold']:
             self.assertGreater(self.kern(style, 'fi'), 0, style)
             self.assertGreater(self.kern(style, 'fl'), 0, style)
         for style in self.STYLES:
@@ -568,7 +621,8 @@ class OpticalSpacingTests(unittest.TestCase):
             self.assertLessEqual(self.kern(style, 'fi'), 22, style)
 
     def test_tucked_descenders_are_closer_but_clear(self):
-        expected = {'Regular': 0, 'Italic': 15, 'Medium': 15, 'Bold': 25, 'Medium Italic': 20, 'Bold Italic': 30}
+        expected = {'Regular': 0, 'Italic': 15, 'Medium': 15, 'SemiBold': 20, 'Bold': 25,
+                    'Medium Italic': 20, 'SemiBold Italic': 24, 'Bold Italic': 30}
         for style, value in expected.items():
             self.assertAlmostEqual(self.kern(style, 'gj'), value, delta=2, msg=style)
         for style in self.STYLES:
@@ -578,8 +632,8 @@ class OpticalSpacingTests(unittest.TestCase):
 
     def test_word_pair_kerning_reaches_text_and_accented_letters(self):
         # Shipped re and ry kerning before the word proof. ll and ow were zero.
-        before = {'Light': (-38, 15), 'Regular': (-36, 18), 'Medium': (-34, 18), 'Bold': (-32, 18),
-                  'Light Italic': (-34, 16), 'Italic': (-32, 18), 'Medium Italic': (-30, 19),
+        before = {'Light': (-38, 15), 'Regular': (-36, 18), 'Medium': (-34, 18), 'SemiBold': (-33, 18), 'Bold': (-32, 18),
+                  'Light Italic': (-34, 16), 'Italic': (-32, 18), 'Medium Italic': (-30, 19), 'SemiBold Italic': (-29, 19),
                   'Bold Italic': (-27, 19)}
         for style, (old_re, old_ry) in before.items():
             for pair, accented, expected in [('re', 'ré', old_re - 16), ('ry', 'rý', old_ry - 6),
@@ -652,7 +706,7 @@ class RhythmPassTests(unittest.TestCase):
         return sum(lower)/len(lower), sum(upper)/len(upper), max(lower), max(upper)
 
     def test_protruding_letters_sit_with_their_bodies(self):
-        ceilings = {'Light': 1.07, 'Regular': 1.07, 'Medium': 1.09, 'Bold': 1.12, 'Italic': 1.16}
+        ceilings = {'Light': 1.07, 'Regular': 1.07, 'Medium': 1.09, 'SemiBold': 1.11, 'Bold': 1.12, 'Italic': 1.16}
         for style, ceiling in ceilings.items():
             lower, upper, worst_lower, worst_upper = self.ratios(style)
             self.assertLessEqual(lower, ceiling, f'{style} lowercase {lower:.3f}')
@@ -674,7 +728,7 @@ class RhythmPassTests(unittest.TestCase):
 
 
 class CombiningMarkTests(unittest.TestCase):
-    """Combining marks, attachment anchors, mark-to-mark stacking and NFC/NFD parity across all 14 faces."""
+    """Combining marks, attachment anchors, mark-to-mark stacking and NFC/NFD parity across all 18 faces."""
 
     ALL_STYLES = STYLES + ITALICS + NIGHTS
     MARKS = (0x300, 0x301, 0x302, 0x303, 0x304, 0x306, 0x307, 0x308, 0x309, 0x30A,

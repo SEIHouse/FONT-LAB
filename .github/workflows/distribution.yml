@@ -76,7 +76,7 @@ jobs:
           retention-days: 30
   display-shapes:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
@@ -86,7 +86,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install outline, raster and shaping verification tools
-        run: pip install 'fonttools[woff]>=4.62' 'skia-pathops>=0.9' 'freetype-py>=2.3' 'uharfbuzz>=0.56' 'numpy>=2.0' 'playwright==1.63.0' 'fontbakery==1.1.0'
+        run: pip install 'fonttools[woff]>=4.62' 'skia-pathops>=0.9' 'freetype-py>=2.3' 'uharfbuzz>=0.56' 'numpy>=2.0' 'afdko==5.0.1' 'playwright==1.63.0' 'fontbakery==1.1.0'
       - name: Install Chromium for title width parity
         run: python -m playwright install chromium
       - name: Gate every Display glyph and construction regression

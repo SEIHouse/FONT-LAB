@@ -355,30 +355,35 @@ DISPLAY_METADATA = {
 NOTO_VERSIONS = [
     {
         'version': 'Redraw 02',
-        'label': 'Balanced · Redraw 02 (candidate)',
-        'shortTitle': 'Modulated strokes, tapered joins, four weights, italics & Night grade',
-        'date': '2026-11-27',
+        'label': 'Balanced · Redraw 02',
+        'shortTitle': 'Promoted 5-weight Latin release: SemiBold, italics, Night grades & screen autohinting',
+        'date': '2026-11-29',
         'current': True,
-        'summary': 'A full redraw on the Balanced foundation: strokes that swell and thin, arches that taper into their stems, a proper reading weight, calmer Bold counters and lowercase g, automatic kerning with an eye-reviewed optical pass, four weights with true italics, a zero-reflow Night optical grade for Light, Regular and Medium, and 363 characters with complete combining-mark attachment and mark-to-mark stacking. A candidate for review; Balanced remains the approved direction.',
+        'summary': 'Promoted current SEIHouse Noto Latin release on the Balanced foundation: five weights (Light, Regular, Medium, SemiBold, Bold) with true italics, a zero-reflow Night optical grade across Light through SemiBold, CFF screen autohinting verified at 13–15 px, automatic kerning with an eye-reviewed optical pass, and 363 characters with complete combining-mark attachment and mark-to-mark stacking.',
         'highlights': [
             'Keeps Balanced softness, full bowls, refined two-storey a and g, extended e tail, and hooked l',
-            'Light, Regular, Medium and Bold with open Bold counters down to 14–16 px',
+            'Five weights (Light, Regular, Medium, SemiBold, Bold) with open counters down to 13–16 px',
+            'SemiBold (600) bridges Medium and Bold for buttons, cards, and subheadings in upright, italic, and Night grade',
+            'CFF alignment zones, family stem snap tables, and Adobe otfautohint screen hinting verified at 13–15 px',
             'Optical spacing pass on the automatic kerning: closer Wa/We/Wo, air under the f terminal, a tighter gj',
             'Closer re, ry, ll, and ow in words such as returned, every, gallery, and willow',
             'Skim pass: a tucked l hook and a lighter a knot, so paragraphs read as evenly as Google Noto Sans',
             'Rhythm pass: t, v, w, y, l and A V X Y Z spaced by their bodies, not their tips, so words keep an even beat like Google Noto Sans',
             'Complete printable Latin-1 & Extended-A, everyday typography symbols, and 19 combining marks with precomposed/decomposed parity and mark-to-mark stacking',
-            'True italics at every weight plus a zero-reflow Night optical grade for Light, Regular and Medium',
+            'True italics at all five weights plus a zero-reflow Night optical grade for Light through SemiBold',
         ],
         'faces': [(f'noto/studies/redraw/fonts/SEIHouseNoto-{name}.woff2', name, weight, slant, is_night)
                   for name, weight, slant, is_night in (
                       ('Light', 300, 'normal', False), ('Regular', 400, 'normal', False),
-                      ('Medium', 500, 'normal', False), ('Bold', 700, 'normal', False),
+                      ('Medium', 500, 'normal', False), ('SemiBold', 600, 'normal', False),
+                      ('Bold', 700, 'normal', False),
                       ('LightItalic', 300, 'italic', False), ('Italic', 400, 'italic', False),
-                      ('MediumItalic', 500, 'italic', False), ('BoldItalic', 700, 'italic', False),
+                      ('MediumItalic', 500, 'italic', False), ('SemiBoldItalic', 600, 'italic', False),
+                      ('BoldItalic', 700, 'italic', False),
                       ('LightNight', 300, 'normal', True), ('RegularNight', 400, 'normal', True),
-                      ('MediumNight', 500, 'normal', True), ('LightItalicNight', 300, 'italic', True),
-                      ('ItalicNight', 400, 'italic', True), ('MediumItalicNight', 500, 'italic', True))],
+                      ('MediumNight', 500, 'normal', True), ('SemiBoldNight', 600, 'normal', True),
+                      ('LightItalicNight', 300, 'italic', True), ('ItalicNight', 400, 'italic', True),
+                      ('MediumItalicNight', 500, 'italic', True), ('SemiBoldItalicNight', 600, 'italic', True))],
     },
     {
         'version': 'Refinement 01',
@@ -445,10 +450,11 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def write_lf(path: Path, text: str) -> None:
-    """Write UTF-8 text with deterministic LF line endings across OSes."""
+    """Write UTF-8 text atomically with deterministic LF line endings across OSes."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(text)
+    tmp = path.with_suffix(path.suffix + '.tmp')
+    tmp.write_bytes(text.encode('utf-8'))
+    tmp.replace(path)
 
 
 def git_blob(commit: str, rel_path: str) -> bytes | None:
@@ -848,7 +854,7 @@ def build_versions_manifest(extra_sans_meta: dict | None = None, extra_display_m
             'noto': {
                 'id': 'noto',
                 'name': 'SEIHouse Noto',
-                'subtitle': 'Warm Noto-based reading foundation study',
+                'subtitle': 'Warm reading & UI sans family (Latin release)',
                 'currentVersion': 'Redraw 02',
                 'defaultCompareVersion': 'Refinement 01',
                 'workspaceUrl': '../../noto/studies/redraw/index.html',

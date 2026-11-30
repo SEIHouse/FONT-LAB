@@ -8,7 +8,7 @@ dedicated **Version History & Side-by-Side Compare** page at [`site/versions/ind
   release with a live interactive specimen (weight, real italic, size, Night-mode optical
   grade status, and a Quick Compare dropdown for older milestones), workspace cards for the
   Reader Lab, 3-chapter reading test, Literata/Rubik benchmark, and version archive, plus a
-  companion card for **SEIHouse Noto (`Balanced · Redraw 02`, candidate)** linking directly to
+  companion card for **SEIHouse Noto (`Balanced · Redraw 02`, current Latin release)** linking directly to
   `noto/studies/redraw/index.html`.
 - **Section 02 — The Title Engine:** Showcases **SEIHouse Display 0.1**, **Living Titles 0.1.3**,
   and **Elemental Title 0.1.0** with interactive cut tabs (**Soft, Edge, Ink, Wide**), a live

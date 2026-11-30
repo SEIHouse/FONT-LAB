@@ -1,13 +1,19 @@
 # SEIHouse Noto — chosen design direction
 
-## Owner decision — 2026-10-28
+## Owner decision — 2026-11-29 (promotion & SemiBold)
+
+**Redraw 02 (`studies/redraw/`, version 0.014) is promoted as the current SEIHouse Noto Latin release.**
+It carries forward the approved **Balanced (study B)** character ("a warmer version of Google Noto Sans") into a modulated five-weight family (`Light`, `Regular`, `Medium`, `SemiBold`, `Bold`) with true italics, zero-reflow Night optical grades across `Light` through `SemiBold`, complete European Latin & combining-mark shaping, and CFF screen autohinting verified at 13–15 px.
+
+Original Balanced (`Study B`), `Refinement 01`, and exploratory studies `A` and `C` remain preserved byte-for-byte in `studies/warmth/` for historical comparison. Wider Unicode script coverage and native-speaker language review remain ahead.
+
+## Earlier owner decision — 2026-10-28 (foundation)
 
 **Balanced (study B) is the base.** The owner's direction is “a warmer version of
 Google Noto Sans.” This is a new, original SEIHouse family. Its long-term goals
 remain broad Unicode script support and an unmistakable SEIHouse identity.
 
-The choice approves Balanced's character; it does not approve every subsequent
-refinement or establish production readiness. Keep the original B available for
+The foundation choice approved Balanced's character; keep the original B available for
 comparison. A and C are historical studies, not competing current directions.
 
 ## Preserve the chosen character
@@ -42,17 +48,20 @@ Compare using the same size, weight, colors, and passage. Review both full parag
 and enlarged letter details. The comparison is the default Noto test page in the
 Font Lab navigation; the first three studies remain accessible from its footer.
 
-## Redraw 02 — candidate, not a new owner decision
+## Redraw 02 — current Latin release (promoted)
 
 On 2026-11-12 the owner asked for SEIHouse Noto to be reimagined: more professional,
-keeping its flavour. Source and outputs: `studies/redraw/` (version 0.012).
+keeping its flavour. On 2026-11-29 the owner promoted Redraw 02 as the active SEIHouse Noto
+release, added screen autohinting, and added a `SemiBold` (`600`) weight across upright, italic,
+and Night grade. Source and outputs: `studies/redraw/` (version 0.014, `status: "current"`, 18 faces).
 
 - New construction: stroke thickness follows direction (88 upright / 74 horizontal
   at Regular) and tapers where arches and bowls meet a stem. The constant 74-unit
   line of the earlier drawings is retired in this candidate.
-- Regular carries a text weight. Light is close to the earlier colour; Medium and
-  Bold come from the same rules, with lighter horizontal crossbars and opened inner
-  loops in heavier weights (`a, e, g, s, B, 8`), plus an owner-guided letterform
+- Regular carries a text weight. Light is close to the earlier colour; Medium, SemiBold
+  (`weight = 1.32`, geometric optical step matching Google Noto Sans 600 for buttons, cards,
+  and subheadings), and Bold come from the same rules, with lighter horizontal crossbars and
+  opened inner loops in heavier weights (`a, e, g, s, B, 8`), plus an owner-guided letterform
   refinement to `g`, `e`, and `a` (giving `g` a fuller upper bowl, calm ear, tucked
   left neck, baseline bridge, and open descender loop; extending `e`'s lower tail
   cleanly under the right side of its eye; and giving `a` a smooth downward-flowing
@@ -72,9 +81,10 @@ keeping its flavour. Source and outputs: `studies/redraw/` (version 0.012).
   attachment anchors, independent above/below `mkmk` stacking, `IgnoreMarks` kerning,
   separated `Š`/`Č`/`ť` carons, and `STAT` / `OS/2` / `CFF` stem metadata.
 - Night optical grade (`NIGHT_GRADE = -4`): `Light Night`, `Regular Night`,
-  `Medium Night`, `Light Italic Night`, `Italic Night`, and `Medium Italic Night`
-  thin strokes by 4 upright units to counter dark-mode halation while keeping
-  exact Day advance widths and `GPOS` kerning so Day/Night toggles never reflow.
+  `Medium Night`, `SemiBold Night`, `Light Italic Night`, `Italic Night`,
+  `Medium Italic Night`, and `SemiBold Italic Night` thin strokes by 4 upright units
+  to counter dark-mode halation while keeping exact Day advance widths and `GPOS`
+  kerning so Day/Night toggles never reflow.
 - Skim pass, measured on blurred 16 px prose against Google Noto Sans: the hooked
   `l` keeps its foot but tucked closer (it left a light hole after every l), and the
   two-storey `a` meets its stem more lightly (it was a dark knot). Texture now matches
@@ -91,9 +101,17 @@ keeping its flavour. Source and outputs: `studies/redraw/` (version 0.012).
   tucked descenders (`gj`, `qj`) only need clearance. `T` and `Y` pairs were
   reviewed and left unchanged.
 
-The owner has not yet compared or approved it. Until then Balanced is the approved
-direction and Refinement 01 the last reviewed drawing. See
-[the study notes](studies/redraw/README.md) for limits.
+- Screen autohinting & 13–15 px check (version `0.014`): all 18 upright, italic, and Night
+  faces carry CFF alignment zones (`BlueValues` / `OtherBlues`), family stem snap arrays
+  (`StdVW`, `StdHW`, `StemSnapV`, `StemSnapH` covering lowercase, figure, capital, and
+  crossbar thicknesses), and Adobe `otfautohint` stem/mask programs across all 365 contour
+  glyphs. Verified at 13, 14, and 15 px in FreeType, native Windows WPF, and Chromium
+  DirectWrite (Day and Night, 1× 96 DPI and 2× 192 DPI) for even stems, suppressed round
+  overshoots, open counters, and zero Day/Night reflow.
+
+Promoted on 2026-11-29 as the current SEIHouse Noto Latin release; Balanced (`Study B`) and
+`Refinement 01` remain preserved for side-by-side comparison. See
+[the release notes](studies/redraw/README.md) for current scope and limits.
 
 ## Evidence and boundaries (Refinement 01)
 
