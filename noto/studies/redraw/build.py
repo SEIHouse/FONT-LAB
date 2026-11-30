@@ -1,10 +1,12 @@
-"""Build the SEIHouse Noto redraw candidate fonts from letters.py."""
+"""Build and autohint the promoted SEIHouse Noto fonts from letters.py."""
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import math
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -14,30 +16,93 @@ import pathops  # noqa: E402
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString  # noqa: E402
 from fontTools.fontBuilder import FontBuilder  # noqa: E402
 from fontTools.otlLib.builder import buildStatTable  # noqa: E402
+from fontTools.pens.areaPen import AreaPen  # noqa: E402
+from fontTools.pens.recordingPen import RecordingPen  # noqa: E402
+from fontTools.pens.reverseContourPen import ReverseContourPen  # noqa: E402
 from fontTools.pens.t2CharStringPen import T2CharStringPen  # noqa: E402
+from fontTools.ttLib import TTFont  # noqa: E402
 
 import letters  # noqa: E402
 import spacing  # noqa: E402
 
 UPM = 1000
-VERSION = '0.012'
+VERSION = '0.014'
+STATUS = 'current'
 FAMILY = 'SEIHouse Noto'
 WEIGHTS = [dict(name='Light', weight=.86, cls=300), dict(name='Regular', weight=1.0, cls=400),
-           dict(name='Medium', weight=1.2, cls=500), dict(name='Bold', weight=1.46, cls=700)]
-# True italics: the same four weights, with italic lowercase forms, condensed and slanted.
+           dict(name='Medium', weight=1.2, cls=500), dict(name='SemiBold', weight=1.32, cls=600),
+           dict(name='Bold', weight=1.46, cls=700)]
+# True italics: the same five weights, with italic lowercase forms, condensed and slanted.
 ITALICS = [dict(spec, name='Italic' if spec['name'] == 'Regular' else spec['name']+' Italic', italic=True)
            for spec in WEIGHTS]
-# Zero-reflow Night grade for light/reading weights (Light, Regular, Medium) in upright and italic.
-NIGHT_WEIGHTS = ('Light', 'Regular', 'Medium')
+# Zero-reflow Night grade for Light through SemiBold in upright and italic.
+NIGHT_WEIGHTS = ('Light', 'Regular', 'Medium', 'SemiBold')
 NIGHTS = [dict(spec, name=f"{spec['name']} Night", grade=letters.NIGHT_GRADE, day_style=spec['name'])
           for spec in WEIGHTS + ITALICS
           if spec['name'].replace(' Italic', '').replace('Italic', 'Regular') in NIGHT_WEIGHTS]
 
 
-# Alignment zones and standard stems, for rasterisers and later autohinting.
+# Alignment zones for CFF rasterisers and Adobe otfautohint.
 PRIVATE = dict(BlueValues=[-letters.OV, 0, letters.X, letters.X+letters.OV, letters.CAP, letters.CAP+letters.OV,
                            letters.ASC, letters.ASC+letters.OV],
                OtherBlues=[letters.DESC-letters.OV, letters.DESC], BlueScale=.0375, BlueShift=7, BlueFuzz=0)
+
+
+def fix_cff_winding(path: pathops.Path) -> pathops.Path:
+    """Normalize contours to PostScript winding (CCW outer, CW inner) so CFF stem hinting sees true counters."""
+    contours = list(path.contours)
+    if not contours:
+        return path
+    infos = []
+    for contour in contours:
+        cp = pathops.Path()
+        contour.draw(cp.getPen())
+        ap = AreaPen()
+        cp.draw(ap)
+        infos.append((contour, cp, ap.value, cp.bounds))
+    out = pathops.Path()
+    out_pen = out.getPen()
+    for i, (contour, cp, area, bounds) in enumerate(infos):
+        depth = 0
+        for j, (_, other_cp, _, ob) in enumerate(infos):
+            if i != j and ob[0] <= bounds[0] and ob[1] <= bounds[1] and ob[2] >= bounds[2] and ob[3] >= bounds[3]:
+                inter = pathops.op(cp, other_cp, pathops.PathOp.INTERSECTION, fix_winding=True)
+                if abs(inter.area) > 0.5 * abs(cp.area):
+                    depth += 1
+        if (area > 0) == (depth % 2 == 0):
+            contour.draw(out_pen)
+        else:
+            rec = RecordingPen()
+            contour.draw(rec)
+            rev = RecordingPen()
+            rec.replay(ReverseContourPen(rev))
+            rev.replay(out_pen)
+    return out
+
+
+def autohint_bytes(otf_data: bytes, label: str) -> bytes:
+    """Run Adobe's CFF autohinter (otfautohint) in an isolated temp folder and return deterministic OTF bytes."""
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        src = Path(tmp_dir) / 'in.otf'
+        dst = Path(tmp_dir) / 'out.otf'
+        src.write_bytes(otf_data)
+        try:
+            from afdko.otfautohint.__main__ import main as otfautohint_main
+            otfautohint_main(['-p', '1', str(src), '-o', str(dst)])
+        except ImportError:
+            import shutil
+            import subprocess
+            exe = shutil.which('otfautohint') or str(Path(sys.executable).with_name(
+                'otfautohint.exe' if sys.platform == 'win32' else 'otfautohint'))
+            subprocess.run([exe, '-p', '1', str(src), '-o', str(dst)], check=True, capture_output=True, text=True)
+        if not dst.is_file():
+            raise RuntimeError(f'otfautohint produced no output for {label}')
+        hinted_raw = dst.read_bytes()
+    with TTFont(io.BytesIO(hinted_raw), recalcTimestamp=False) as hinted:
+        hinted['head'].created = hinted['head'].modified = 3877200000
+        buf = io.BytesIO()
+        hinted.save(buf)
+        return buf.getvalue()
 
 
 def glyph_name(char):
@@ -200,6 +265,7 @@ def build_font(spec, out_dir=None, day_cache=None):
     order = list(glyphs)
     metrics, charstrings = {}, {}
     for name, (width, path) in glyphs.items():
+        path = fix_cff_winding(path)
         pen = T2CharStringPen(width, None)
         path.draw(pen)
         charstrings[name] = pen.getCharString(private=None, globalSubrs=None)
@@ -222,7 +288,7 @@ def build_font(spec, out_dir=None, day_cache=None):
         **({} if ribbi else dict(typographicFamily=FAMILY, typographicSubfamily=style)), uniqueFontIdentifier=f'{psname}-{VERSION}',
         fullName=f'{FAMILY} {style}', psName=psname, version='Version '+VERSION,
         copyright='Original drawings for SEIHouse Productions LLC, 2026.',
-        description='Latin design candidate. Not a production or multilingual release.'))
+        description='Current Latin release for SEIHouse Noto, autohinted for screen reading. Wider script coverage remains ahead.'))
     fb.setupOS2(version=4, sTypoAscender=960, sTypoDescender=-260, sTypoLineGap=0, usWinAscent=1180,
                 usWinDescent=420, sxHeight=letters.X, sCapHeight=letters.CAP, usWeightClass=spec['cls'], fsType=0,
                 fsSelection=(0xC0 if weight_name != 'Bold' and not italic else 0xA0 if weight_name == 'Bold' else 0x80) | (0x01 if italic else 0),
@@ -241,8 +307,12 @@ def build_font(spec, out_dir=None, day_cache=None):
                      [dict(value=0, name='Roman', flags=0x2, linkedValue=1)]))
     buildStatTable(fb.font, axes, elidedFallbackName=2)
     sh_ref = letters.Sheet(spec['weight'], spec.get('tilt', 0.0), italic=italic, grade=grade)
-    private = dict(PRIVATE, StdVW=round(sh_ref.lc.thick*sh_ref.wide*(letters.CONDENSE if italic else 1)),
-                   StdHW=round(sh_ref.lc.thin))
+    wide = sh_ref.wide * (letters.CONDENSE if italic else 1)
+    std_vw = round(sh_ref.lc.thick * wide)
+    std_hw = round(sh_ref.lc.thin)
+    stem_v = sorted({std_vw, round(sh_ref.fig.thick * wide), round(sh_ref.uc.thick * wide)})
+    stem_h = sorted({round(sh_ref.lc.thin * (.89 - .20 * sh_ref.heavy)), std_hw, round(sh_ref.uc.thin)})
+    private = dict(PRIVATE, StdVW=std_vw, StdHW=std_hw, StemSnapV=stem_v, StemSnapH=stem_h)
     fb.setupCFF(psname, dict(FullName=f'{FAMILY} {style}', FamilyName=FAMILY, Weight=weight_name,
                              **(dict(ItalicAngle=-letters.SLANT) if italic else {})), charstrings, private)
     if grade and day_style:
@@ -257,17 +327,23 @@ def build_font(spec, out_dir=None, day_cache=None):
     fb.font['head'].created = fb.font['head'].modified = 3877200000
     out = Path(out_dir or ROOT/'fonts')
     out.mkdir(parents=True, exist_ok=True)
-    fb.save(out/f'{psname}.otf')
-    fb.font.flavor = 'woff2'
-    fb.save(out/f'{psname}.woff2')
+    raw_buf = io.BytesIO()
+    fb.save(raw_buf)
+    otf_bytes = autohint_bytes(raw_buf.getvalue(), psname)
+    with TTFont(io.BytesIO(otf_bytes), recalcTimestamp=False) as hinted:
+        hinted.flavor = 'woff2'
+        woff2_buf = io.BytesIO()
+        hinted.save(woff2_buf)
+    woff2_bytes = woff2_buf.getvalue()
+    (out/f'{psname}.otf').write_bytes(otf_bytes)
+    (out/f'{psname}.woff2').write_bytes(woff2_bytes)
     return dict(style=style, psname=psname, glyphs=len(order), kerning_pairs=len(pairs)+len(exceptions), characters=''.join(source),
-                sha256=hashlib.sha256((out/f'{psname}.woff2').read_bytes()).hexdigest())
+                hinted=True, sha256=hashlib.sha256(woff2_bytes).hexdigest())
 
 
 def glyph_proof(psname='SEIHouseNoto-Regular', columns=12):
     """Draw every encoded glyph from the built font, with baseline and x-height guides."""
     from fontTools.pens.svgPathPen import SVGPathPen
-    from fontTools.ttLib import TTFont
     with TTFont(ROOT/'fonts'/f'{psname}.otf') as font:
         cmap, glyphs = font.getBestCmap(), font.getGlyphSet()
         codes = [c for c in sorted(cmap) if c not in (0x20, 0xA0)]
@@ -307,7 +383,7 @@ if __name__ == '__main__':
     day_cache = {}
     reports = [build_font(spec, day_cache=day_cache) for spec in WEIGHTS + ITALICS + NIGHTS]
     (ROOT/'manifest.json').write_text(json.dumps(dict(
-        family=FAMILY, version=VERSION, status='candidate', foundation='Balanced (Study B)',
+        family=FAMILY, version=VERSION, status=STATUS, hinted=True, foundation='Balanced (Study B)',
         metrics=dict(unitsPerEm=UPM, xHeight=letters.X, capHeight=letters.CAP, ascender=letters.ASC, descender=letters.DESC),
         fonts=reports), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     sync_page(reports[0]['characters'])

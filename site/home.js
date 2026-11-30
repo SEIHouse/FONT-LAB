@@ -587,7 +587,7 @@
     const weight = byId('noto-weight').value;
     const size = byId('noto-size').value;
     const isNight = document.documentElement.dataset.theme !== 'day';
-    const hasNightGrade = isNight && ['300', '400', '500'].includes(weight);
+    const hasNightGrade = isNight && ['300', '400', '500', '600'].includes(weight);
 
     sample.style.fontFamily = (hasNightGrade ? '"SEIHouseNotoNight", "SEIHouseNotoBalanced"' : '"SEIHouseNotoBalanced"') + ', sans-serif';
     sample.style.fontSize = size + 'px';
@@ -597,7 +597,7 @@
     byId('noto-italic').setAttribute('aria-pressed', String(notoItalic));
     byId('noto-size-value').textContent = size + 'px';
     byId('noto-grade-note').textContent = isNight
-      ? (hasNightGrade ? 'Night optical grade active (zero reflow)' : 'Day stroke weight (Night grade applies to 300–500)')
+      ? (hasNightGrade ? 'Night optical grade active (zero reflow)' : 'Day stroke weight (Night grade applies to 300–600)')
       : 'Day mode stroke weight';
 
     fitTextarea(sample, 300);

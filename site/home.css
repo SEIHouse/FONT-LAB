@@ -70,6 +70,20 @@
 }
 @font-face {
   font-family: "SEIHouseNotoBalanced";
+  src: url("../noto/studies/redraw/fonts/SEIHouseNoto-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SEIHouseNotoBalanced";
+  src: url("../noto/studies/redraw/fonts/SEIHouseNoto-SemiBoldItalic.woff2") format("woff2");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SEIHouseNotoBalanced";
   src: url("../noto/studies/redraw/fonts/SEIHouseNoto-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
@@ -121,6 +135,20 @@
   font-family: "SEIHouseNotoNight";
   src: url("../noto/studies/redraw/fonts/SEIHouseNoto-MediumItalicNight.woff2") format("woff2");
   font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SEIHouseNotoNight";
+  src: url("../noto/studies/redraw/fonts/SEIHouseNoto-SemiBoldNight.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SEIHouseNotoNight";
+  src: url("../noto/studies/redraw/fonts/SEIHouseNoto-SemiBoldItalicNight.woff2") format("woff2");
+  font-weight: 600;
   font-style: italic;
   font-display: swap;
 }
